@@ -1504,7 +1504,7 @@ def run_scan(*, fetcher=_http_json, now_ms: int | None=None, deposit=100., risk_
         except Exception as exc: record_error(("TICKER",""),exc)
         if ("TICKER","") in denied:
             skipped=True
-            errors.append("MEXC: access denied on two public endpoints; remaining requests skipped")
+            errors.append("COIN feed: access denied on two public endpoints; remaining requests skipped")
     if not skipped:
         with ThreadPoolExecutor(max_workers=8) as pool:
             for sym,interval,count in [("BTCUSDT","Min15",100),("BTCUSDT","Min60",40)]+[
@@ -1705,7 +1705,7 @@ def run_scan(*, fetcher=_http_json, now_ms: int | None=None, deposit=100., risk_
     timings["scan_s"]=round(time.monotonic()-started,3)
     return {"version":SCANNER_VERSION,"bot_name":coin_config.BOT_NAME,"exchange":"BINANCE","coin_config":coin_config.summary_dict(),"updated_ts":now,"scan_started_ts":cut,
         "updated_kyiv":datetime.fromtimestamp(now/1000,tz=timezone.utc).astimezone(KYIV_TZ).strftime("%d.%m.%Y %H:%M"),
-        "health":{"status":"DEGRADED" if errors or any(r.get("status_ua")=="ДАНІ НЕСВІЖІ" or not r.get("candles_1m") for r in results) else "OK","timings":timings,"expected_interval_sec":int(os.getenv("MEXC_SCAN_INTERVAL_SEC","180")),"assets":len(results),"expected_assets":len(scan_specs),"errors":len(errors),"recovered":recovered,"derived":derived,"source":"GITHUB_ACTIONS" if os.getenv("GITHUB_RUN_ID") else "WORKER_OR_LOCAL","run_id":os.getenv("GITHUB_RUN_ID"),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT"),"api_base":binance_api.BINANCE_BASE,"api_http_statuses":http_statuses,"access_denied":bool(denied),"fanout_skipped":skipped},
+        "health":{"status":"DEGRADED" if errors or any(r.get("status_ua")=="ДАНІ НЕСВІЖІ" or not r.get("candles_1m") for r in results) else "OK","timings":timings,"expected_interval_sec":int(os.getenv("MEXC_SCAN_INTERVAL_SEC","180")),"assets":len(results),"expected_assets":len(scan_specs),"errors":len(errors),"recovered":recovered,"derived":derived,"source":"GITHUB_ACTIONS" if os.getenv("GITHUB_RUN_ID") else "WORKER_OR_LOCAL","run_id":os.getenv("GITHUB_RUN_ID"),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT"),"api_base":binance_api.active_base_url(),"data_source":binance_api.active_source(),"api_http_statuses":http_statuses,"access_denied":bool(denied),"fanout_skipped":skipped},
         "defaults":{"deposit_usdt":deposit,"risk_pct":risk_pct,"max_leverage":max_leverage},
         "btc_macro":btc_macro,"top_pick":top,"instruments":ranked,"ready_count":sum(r["status"]=="READY" for r in ranked),
         "watch_count":sum(r["status"]=="WATCH" for r in ranked),"errors":errors, **({"_v164_inputs":research_inputs,"_v164_flow":micro} if parallel_on or memory.get(parallel.KEY) else {})}
