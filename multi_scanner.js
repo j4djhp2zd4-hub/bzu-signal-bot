@@ -745,7 +745,6 @@
       </div>`}
       ${openClass && item.grandfathered_5_7 ? '<p class="ms-position-stale">Позиція попереднього розміру. Нові входи обмежені поточною маржею.</p>' : ''}
       ${decision.actionable ? hlBannerHtml : ''}
-      ${openClass && item.v171_runner && !item.be_armed && Number(item.profit_lock_trigger_price)>0 ? `<p class="ms-portfolio">Profit Lock: +${Number(item.profit_lock_trigger_r??1.5).toFixed(2)}R при ${fmtPrice(item.profit_lock_trigger_price,item.tick)} · досягнуто ${Number(item.profit_lock_peak_r||0).toFixed(2)}R</p>`:''}
       ${decision.showLevels && !isSnapshotStale(latestData) ? runnerInfo1713(item) : ''}
       ${decision.showLevels ? `
       <div class="ms-hl-levels">
@@ -1570,7 +1569,7 @@
     timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit', day:'2-digit'
   });
   const historyDayMs = 86400000;
-  const historyPeriods = {TODAY:'Сьогодні', TWO_DAYS:'За 2 дні', WEEK:'Поточний тиждень', ALL:'Архів · уся історія'};
+  const historyPeriods = {TODAY:'1 день', WEEK:'1 тиждень', MONTH:'1 місяць', ALL:'Архів · уся історія'};
   // Display-only observation period. Never reset PAPER money, positions or learning.
   const assistantHistoryStart = Date.parse('2026-12-09T16:45:43+02:00');
   const assistantHistoryLabel = '09.12.2026 16:45:43';
@@ -1586,7 +1585,7 @@
     if (period==='ALL') return {start:-Infinity,end:Infinity};
     if (end===null) return {start:Infinity,end:-Infinity};
     const weekday=new Date(end*historyDayMs).getUTCDay();
-    const start=period==='WEEK'?end-(weekday+6)%7:period==='TWO_DAYS'?end-1:end;
+    const start=period==='MONTH'?end-29:period==='WEEK'?end-6:end;
     return {start,end};
   }
   function historyRowDay(row) {
@@ -1639,7 +1638,7 @@
     const rows=getClosedHistoryRows(false);
     const main=latestData.main_profile==='V168_PROFIT_5_7';
     const incomplete=main&&(Number(latestData.main_summary?.trades)>rows.length||rows.length>=120);
-    for(const [period,id] of [['TODAY','ms-day-total'],['TWO_DAYS','ms-day-two'],['WEEK','ms-day-week']]){
+    for(const [period,id] of [['TODAY','ms-day-total'],['WEEK','ms-day-two'],['MONTH','ms-day-week']]){
       const el=$(id), sub=$(id+'-sub'); if(!el&&!sub)continue;
       let a=historyTotals(filterVisibleHistory(rows,period,now));
       // Preserve the historical daily aggregate for old legacy snapshots only.

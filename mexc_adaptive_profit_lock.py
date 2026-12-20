@@ -19,7 +19,7 @@ MIN_SAMPLES = 24
 
 
 def enabled():
-    return os.getenv('BZU_ADAPTIVE_PROFIT_LOCK', 'true').lower() in ('true','1','yes')
+    return False  # COIN: Profit Lock completely removed
 
 
 def quantile(xs,q):

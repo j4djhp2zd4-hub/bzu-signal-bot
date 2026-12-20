@@ -115,24 +115,19 @@ def _advance_v1712(active, item, now, *, round_price, legacy_cursor=0):
     coin_no_sl = bool(active.get('no_stop_loss', NO_STOP_LOSS))
 
     def _maybe_arm_coin_be(hi, lo, ts):
-        nonlocal stop
-        if not coin_no_sl or active.get('be_armed'):
-            return
-        fav = (hi - entry) / entry if side == 1 else (entry - lo) / entry
-        if fav >= BE_ARM_PCT:
-            lock_p = be_lock_price(entry, side)
-            if (side == 1 and lock_p > stop) or (side == -1 and lock_p < stop) or not active.get('be_armed'):
-                stop = lock_p
-                active['stop'] = stop
-                active['be_armed'] = True
-                active['be_armed_ts'] = ts
-                active['coin_be_locked'] = True
+        # COIN: Profit Lock and BE completely removed
+        if coin_no_sl:
+            active['be_armed'] = False
+            active['coin_be_locked'] = False
+            active.pop('profit_lock_trigger_price', None)
+            active.pop('profit_lock_trigger_r', None)
+        return
 
     def cross(lo, hi, o, ts):
         # COIN mode: TP check + no hard SL before BE is armed.
         tp_hit = hi >= tp if side == 1 else lo <= tp
-        be_active = bool(active.get('be_armed'))
-        stop_hit = (lo <= stop if side == 1 else hi >= stop) if (not coin_no_sl or be_active) else False
+        be_active = False if coin_no_sl else bool(active.get('be_armed'))
+        stop_hit = (lo <= stop if side == 1 else hi >= stop) if (not coin_no_sl) else False
         if stop_hit:
             if tp_hit and not runner and quality == 'OBSERVED_M1':
                 active['ambiguous_ohlc'] = True
@@ -203,7 +198,7 @@ def _advance_v1712(active, item, now, *, round_price, legacy_cursor=0):
                 _trigger_tp1(end)
 
         # Confirmed structural M5 trailing (post-bar update).
-        if runner:
+        if runner and not coin_no_sl:
             if not partial and step==60000:
                 init_lock(active,item,end)
                 stop=runner_protect(active,stop,peak,cl,end,tick,trends)
@@ -225,7 +220,7 @@ def _advance_v1712(active, item, now, *, round_price, legacy_cursor=0):
                         'title_ua': f'🛡 УВАГА: СТОП ПЕРЕНЕСЕНО ЗА M5-СТРУКТУРОЮ ({stop})',
                         'detail_ua': f'Підтверджено структурний M5-свінг. Новий стоп: {stop}.',
                     }
-        else:
+        elif not coin_no_sl:
             lock = .55 if peak >= 1.40 else .05 if peak >= .90 else None
             if lock is not None:
                 new = round_price(entry + side * lock * risk, tick)
@@ -278,7 +273,7 @@ def _advance_v1712(active, item, now, *, round_price, legacy_cursor=0):
                     return finish('STOP', quote, quote_ts)
     elif quote_ok and quote_ts >= cursor and quote_ts > start:
         _maybe_arm_coin_be(quote, quote, quote_ts)
-        if (not coin_no_sl or active.get('be_armed')) and side * (quote - stop) <= 0:
+        if (not coin_no_sl) and side * (quote - stop) <= 0:
             if quote_ts > cursor and quality == 'OBSERVED_M1':
                 quality = 'QUOTE_EXIT_UNOBSERVED_INTRABAR'
             return finish('BE_STOP' if active.get('be_armed') else 'STOP', quote, quote_ts)

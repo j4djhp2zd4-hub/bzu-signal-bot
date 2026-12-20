@@ -104,8 +104,9 @@ def price_cost(c,exit_price,fund_rate):
     return cost_r(c,exit_price,partial=False)*float(c['risk'])+EXTRA_SLIP*max(float(c['entry']),exit_price)+fund_rate*float(c['entry'])
 
 def locked_profit(a,now):
-    if a.get('coin_be_locked') and a.get('be_armed'):
-        return max(0.01, float(a.get('position_usdt') or TRADE_ALLOCATION) * 0.001)
+    from coin_config import NO_STOP_LOSS as _coin_no_sl
+    if _coin_no_sl:
+        return None
     """Strictly positive modeled net at effective SL, verified in this scan.
     Entry-bar ambiguity is historical PAPER fill quality, not a new data gap.
     Never use an unobserved, stale, future or merely break-even stop to free risk.
