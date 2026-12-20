@@ -6,7 +6,7 @@ Supports:
 """
 from __future__ import annotations
 import math
-from coin_config import BE_ARM_PCT, BE_LOCK_BUFFER_PCT, DISABLE_TIME_EXIT, NO_STOP_LOSS, be_lock_price
+from coin_config import BE_ARM_PCT, BE_LOCK_BUFFER_PCT, DISABLE_TIME_EXIT, NO_STOP_LOSS, be_lock_price, fixed_tp_price
 from mexc_geometry import POLICY, compute_net_be_price, compute_tp1_price, stale_tighten_stop, structural_trail
 
 
@@ -14,9 +14,10 @@ def _advance_v1712(active, item, now, *, round_price, legacy_cursor=0):
     side = int(active['side'])
     entry = float(active['entry'])
     risk = float(active['risk'])
-    tp = float(active['tp'])
-    stop = float(active['stop'])
     tick = float(item.get('tick') or active.get('tick') or .001)
+    tp = round_price(fixed_tp_price(entry, side), tick)
+    active['tp'] = tp
+    stop = float(active['stop'])
     runner=bool(active.get('v171_runner'))
     if runner:
         from mexc_asset_dna_v171 import trend_series, protect as runner_protect

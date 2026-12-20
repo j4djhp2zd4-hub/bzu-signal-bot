@@ -642,6 +642,11 @@ def update(sc,book,state,inputs,transfers=(),allow_new=True,manual_requests=(),f
                 book.setdefault(k+'_unfilled',[]).append({**{f:a.get(f) for f in ('symbol','signal_id','signal_event_key','placed_ts','entry','stop','tp','sizing','model_schema','v167_route','order_type')},'ts':now,'reason':'LIMIT_V168_POLICY_CHANGE','quality':'ADMIN_CANCEL'})
                 book[k+'_active']=None
         if book.get(k+'_active'):
+            from coin_config import fixed_tp_price as _coin_tp_adv
+            _act=book[k+'_active']
+            if _act.get('entry') and _act.get('side') in (-1,1):
+                _tk=float(base.get('tick') or _act.get('tick') or 1e-6)
+                _act['tp']=sc.round_price(_coin_tp_adv(float(_act['entry']),int(_act['side'])),_tk)
             sc._advance_single_slot(k,sc._slot_group(base['cluster']),{'instruments':[deepcopy(base)]},book,now_ms=now,advance_only=True)
             a=book.get(k+'_active')
             if a:mark_risk_check(a,base,now)
