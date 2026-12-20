@@ -750,10 +750,10 @@
       ${decision.showLevels ? `
       <div class="ms-hl-levels">
         <div class="ms-lvl"><small>ВХІД</small><strong>${fmtPrice(item.entry, item.tick)}</strong></div>
-        <div class="ms-lvl"><small>${item.v1713_runner_state?.initial_target_reached ? 'ТЕЙК-ПРОФІТ ✓' : tp1Txt ? 'TP2 · ' + tp1Txt : 'ТЕЙК-ПРОФІТ'}</small><strong class="ms-up">${fmtPrice(item.tp, item.tick)}</strong></div>
-        <div class="ms-lvl ms-rr"><small>R:R</small><strong>${item.rr != null && Number.isFinite(Number(item.rr)) ? Number(item.rr).toFixed(2) : '—'}</strong></div>
+        <div class="ms-lvl"><small>${item.v1713_runner_state?.initial_target_reached ? 'ТЕЙК-ПРОФІТ ✓' : tp1Txt ? 'TP2 · ' + tp1Txt : 'ТЕЙК-ПРОФІТ'}</small><strong class="ms-up">${fmtPrice(item.tp, item.tick)}</strong>${sz && sz.profitUsd != null ? `<small class="ms-up">+${sz.profitUsd} USDT</small>` : ''}</div>
+        ${sz ? `<div class="ms-lvl"${sz.marginUsd!=null?` title="Маржа ${escapeHtml(sz.marginUsd)} USDT"`:''}><small>ПОЗИЦІЯ</small><strong>${sz.notional} USDT</strong></div>` : ''}
       </div>` : ''}
-      ${sz ? `
+      ${!decision.showLevels && sz ? `
       <div class="ms-sizing-bar">
         <div${sz.marginUsd!=null?` title="Маржа ${escapeHtml(sz.marginUsd)} USDT"`:''}><small>ПОЗИЦІЯ</small><strong>${sz.notional} USDT</strong></div>
       </div>` : ''}
