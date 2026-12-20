@@ -1,0 +1,44 @@
+{
+  "bot_name": "COIN",
+  "exchange": "BINANCE",
+  "coin_config": {
+    "bot_name": "COIN",
+    "exchange": "BINANCE",
+    "exchange_label": "Binance Futures",
+    "symbols": [
+      "FARTCOINUSDT",
+      "1000PEPEUSDT",
+      "MEGAUSDT",
+      "IDOLUSDT",
+      "LAYERUSDT",
+      "AGTUSDT",
+      "SAHARAUSDT",
+      "ALPINEUSDT",
+      "AKEUSDT",
+      "BANKUSDT",
+      "BTRUSDT"
+    ],
+    "leverage": 1,
+    "no_stop_loss": true,
+    "trade_allocation_usdt": 100.0,
+    "fixed_tp_pct": 10.5,
+    "target_tp_usdt": 10.5,
+    "max_unprotected_trades": 2,
+    "max_total_positions": 11,
+    "be_arm_pct": 2.5,
+    "be_lock_buffer_pct": 0.25,
+    "probability_theory": true,
+    "prob_min_pct": 48.0,
+    "prob_gate_strict": false,
+    "initial_balance_usdt": 200.0
+  },
+  "created_ts": 1797764648645,
+  "history": [],
+  "unfilled": [],
+  "consumed_signals": {},
+  "opportunity_breaks": {},
+  "v172_capital": {
+    "starting_balance_usdt": 200.0,
+    "pre_upgrade_realised_usdt": 0.0
+  }
+}
