@@ -259,7 +259,7 @@ def size(c,book,cap=None,*,research=False):
     ref_planned=ref['reserve_usd'];ref_net_tp=ref['qty']*(s*(tp-e)-gain_cost)
     if ref_planned<=0 or ref_planned>REFERENCE_MAX_RISK+1e-8:return fail('V168_RISK_OVER_5')
     if not research and c.get('v171_runner') and ref_net_tp<dna.minimum_tp(c)-1e-8:return fail('V171_NET_TP_LT_8' if dna.asset_class(c['symbol'])=='ALT' else 'V168_NET_TP_LT_7')
-    if not research and c.get('v171_runner') and dna.full_risk_required(c) and ref_planned<dna.RISK_TARGET-1e-8:return fail('V171_FULL_RISK_UNAVAILABLE')
+    # COIN mode (1x leverage, no SL): do not block entries because old 5x SL-risk is below 4.50/13.50 USDT
     if not research and ref_net_tp<REFERENCE_MIN_TP-1e-8:return fail('V168_NET_TP_LT_7')
     # Original contract quantity is the admission reference. Use actual remaining
     # room and cap the size increase; never require the 13.5/24 dollar thresholds.
