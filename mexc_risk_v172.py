@@ -1,0 +1,19 @@
+"""COIN Bot primary PAPER risk limits (Binance Futures)."""
+from coin_config import (
+    LEVERAGE,
+    MAX_LEVERAGE as _MAX_LEV,
+    MIN_LEVERAGE as _MIN_LEV,
+    TRADE_ALLOCATION_USDT,
+)
+
+# No stop loss until BE is armed -> theoretical max exposure per slot is 100 USDT at 1x
+MAX_RISK = TRADE_ALLOCATION_USDT
+MIN_LEVERAGE = _MIN_LEV
+MAX_LEVERAGE = _MAX_LEV
+
+REFERENCE_BALANCE = TRADE_ALLOCATION_USDT
+REFERENCE_MAX_RISK = TRADE_ALLOCATION_USDT
+REFERENCE_MAX_LEVERAGE = float(_MAX_LEV)
+
+RISK_SCALE = 1.0
+TRADE_ALLOCATION = TRADE_ALLOCATION_USDT
