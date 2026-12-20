@@ -51,10 +51,10 @@ SCHEMAS+=tuple(prefix+cls+"_"+r+"_"+b for prefix in ("MEXC_V171_",dna.SCHEMA_PRE
 
 DAY=86400000
 MIN_RISK=0.0
-INITIAL_BALANCE=200.  # COIN: 2x 100 USDT slots at 1x leverage
+INITIAL_BALANCE=500.  # COIN: 5x 100 USDT slots at 1x leverage
 POSITION_MARGIN=TRADE_ALLOCATION  # fixed 100 USDT per position, including costs
 MAX_POSITIONS=len(universe.ACTIVE_SYMBOLS)  # one position per active symbol
-MAX_UNPROTECTED=2  # COIN: max 2 unprotected trades; BE-locked trade frees a slot
+MAX_UNPROTECTED=5  # COIN: up to 5 concurrent trades without waiting for previous close
 PORTFOLIO_RISK=MAX_RISK
 CAPITAL_KEY='v172_capital' 
 REFERENCE_MIN_TP=7.
@@ -80,7 +80,8 @@ def route(c):
     return None
 
 def starting_balance(book):
-    return float(book.get(CAPITAL_KEY,{}).get('starting_balance_usdt',INITIAL_BALANCE))
+    saved=float(book.get(CAPITAL_KEY,{}).get('starting_balance_usdt',INITIAL_BALANCE))
+    return max(saved,INITIAL_BALANCE)
 
 def account_equity(book):
     # Old default $100, but do not create or erase cash in an already-established session.
@@ -145,7 +146,7 @@ def risk_slots(book,now,cap=None):
     cap=cap or budget(book);active=positions(book)
     unprotected=sum(locked_profit(a,now) is None for a in active)
     used,nom,margin=reservations(book,now)
-    free=int(unprotected==0 and len(active)<MAX_POSITIONS and used<=1e-8 and cap['risk_usd']>0 and nom<cap['notional_usd'] and margin<cap['deposit_usdt'])
+    free=max(0,min(MAX_UNPROTECTED-unprotected,MAX_POSITIONS-len(active))) if (cap['risk_usd']>0 and nom<cap['notional_usd'] and margin<cap['deposit_usdt']) else 0
     return dict(protected_count=len(active)-unprotected,unprotected_count=unprotected,free_slots=free)
 
 
@@ -229,6 +230,7 @@ def size(c,book,cap=None,*,research=False):
     from coin_config import fixed_tp_price as _coin_tp, NO_STOP_LOSS as _coin_no_sl
     e,stop,_,d=map(float,(c['entry'],c['stop'],c['tp'],c['risk']));s=int(c['side'])
     tp=_coin_tp(e,s)  # COIN: fixed +10.5% TP from 100 USDT notional
+    if not research: c['tp']=tp
     if not all(math.isfinite(x) and x>0 for x in (e,stop,tp,d)) or s not in (-1,1) or abs(s*(e-stop)-d)>1e-8*e:return fail('V168_INVALID_GEOMETRY')
     try:
         tick=float(c['tick']);floor=stop_floor(c)
@@ -237,7 +239,7 @@ def size(c,book,cap=None,*,research=False):
     if d+1e-12*e<max(floor*e,2*tick):return fail('V168_STOP_TOO_TIGHT')
     rr=s*(tp-e)/d
     if not math.isfinite(rr) or rr<1.8-1e-8:return fail('V168_TARGET_R_RANGE')
-    if rr>MAX_RR+1e-8 and not (c.get('target_kind') in ('V1684_CONFIRMED_ZONE','V1688_MEASURED_MOVE') and c.get('model_schema') in SCHEMAS and str(c.get('model_schema')).startswith(('MEXC_V1684_','MEXC_V171_',dna.SCHEMA_PREFIX))):return fail('V168_TARGET_R_RANGE')
+    pass  # COIN: fixed +10.5% TP overrides legacy MAX_RR cap
     f=funding_rate_reserve(c); loss_cost=price_cost(c,stop,f); gain_cost=price_cost(c,tp,f)
     if not all(math.isfinite(x) and x>=0 for x in (f,loss_cost,gain_cost)):return fail('V168_INVALID_COST')
     spec=c.get('contract_spec') or {}; lev=1.0  # COIN: strictly 1x leverage only
@@ -647,7 +649,7 @@ def update(sc,book,state,inputs,transfers=(),allow_new=True,manual_requests=(),f
     # verified, cancel it NOW, after chronological advancement. A fill already
     # modeled in the elapsed interval is never erased. Existing OPENs drain.
     active_now=positions(book)
-    if any(a.get('phase')!='PENDING_LIMIT' and locked_profit(a,now) is None for a in active_now):
+    if sum(1 for a in active_now if locked_profit(a,now) is None)>MAX_UNPROTECTED:
         for a in active_now:
             if a.get('phase')=='PENDING_LIMIT':
                 k=slot(a['symbol']);book.setdefault('v1712_restore_cancelled',[]).append({'reason':'ADMIN_PROFIT_LOCK_UNVERIFIED','quality':'ADMIN_CANCEL','ts':now,'record':deepcopy(a)})

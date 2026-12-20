@@ -223,9 +223,9 @@ DISABLE_TIME_EXIT = os.getenv("COIN_DISABLE_TIME_EXIT", "1").lower() in ("1", "t
 # Concurrency rule:
 # Max 2 unprotected trades at the same time; if a trade has a locked-in BE (зафіксований Б/У),
 # it no longer occupies an unprotected risk slot and a new trade may be opened.
-MAX_UNPROTECTED_TRADES = int(os.getenv("COIN_MAX_UNPROTECTED", "2"))
+MAX_UNPROTECTED_TRADES = int(os.getenv("COIN_MAX_UNPROTECTED", "5"))
 MAX_TOTAL_POSITIONS = len(ACTIVE_SYMBOLS)
-INITIAL_BALANCE_USDT = float(os.getenv("COIN_INITIAL_BALANCE", "200.0"))
+INITIAL_BALANCE_USDT = float(os.getenv("COIN_INITIAL_BALANCE", "500.0"))
 
 # Binance Futures standard fee assumptions (USDT-M)
 BINANCE_MAKER_FEE = float(os.getenv("BINANCE_MAKER_FEE_RATE", "0.0002"))
