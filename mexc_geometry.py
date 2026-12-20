@@ -14,7 +14,20 @@ PROFILES = {
     'ORDI_USDT': (1.80, 1.40, .30, 2.5),
     'SUI_USDT': (1.70, 1.35, .28, 2.5), 'NEAR_USDT': (1.70, 1.35, .28, 2.5),
     'ATOM_USDT': (1.70, 1.35, .28, 2.5),
+    # COIN Binance Futures 11 active pairs
+    'FARTCOINUSDT': (1.80, 1.40, .30, 2.5),
+    '1000PEPEUSDT': (1.75, 1.35, .28, 2.5),
+    'MEGAUSDT': (1.80, 1.40, .30, 2.5),
+    'IDOLUSDT': (1.80, 1.40, .30, 2.5),
+    'LAYERUSDT': (1.75, 1.35, .28, 2.5),
+    'AGTUSDT': (1.80, 1.40, .30, 2.5),
+    'SAHARAUSDT': (1.75, 1.35, .28, 2.5),
+    'ALPINEUSDT': (1.70, 1.35, .28, 2.5),
+    'AKEUSDT': (1.80, 1.40, .30, 2.5),
+    'BANKUSDT': (1.80, 1.40, .30, 2.5),
+    'BTRUSDT': (1.80, 1.40, .30, 2.5),
 }
+DEFAULT_PROFILE = (1.75, 1.35, .28, 2.5)
 FAMILY_TARGET = {
     'LIQUIDITY_SWEEP': 2.25, 'TREND_PULLBACK': 2.5, 'BREAKOUT_RETEST': 2.6,
     'MOMENTUM': 2.8, 'FAILED_BREAKOUT': 2.25, 'EXHAUSTION': 2.2,
@@ -63,7 +76,7 @@ def pivots(rows, side, depth=2, prominence=0.):
 
 
 def geometry(spec, thesis, entry, side, tick, a5, a15, m15, h1, fee, slip, aligned, *, runner_boost=1.0, tp1_r=1.0):
-    mult5, mult15, buffer_mult, preferred = PROFILES[spec['symbol']]
+    mult5, mult15, buffer_mult, preferred = PROFILES.get(spec['symbol'], DEFAULT_PROFILE)
     anchor = float(thesis['structural_stop'])
     family = thesis['family']
     buffer = max(2 * tick, buffer_mult * a5, .10 * a15)
