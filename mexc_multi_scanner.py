@@ -1353,12 +1353,12 @@ def format_telegram_signal(item: dict[str, Any], btc_macro: dict[str, Any], rank
         f"Ціна зараз: <code>{cur_s}</code>",
         f"Вхід: <code>{entry_s}</code>",
         f"Стоп (SL): <code>{stop_s}</code> (−{s.get('sl_pct', 0):.2f}%)",
-        f"{'Орієнтир Runner (без стелі TP)' if item.get('v171_runner') else 'Тейк (TP)'}: <code>{tp_s}</code> (+{s.get('tp_pct', 0):.2f}% · <b>R:R {float(item.get('rr') or 0):.2f}</b>)",
+        f"Тейк-профіт (TP): <code>{tp_s}</code> (+{s.get('tp_pct', 0):.2f}% · <b>R:R {float(item.get('rr') or 0):.2f}</b>)",
         f"Сетап: {item.get('setup_ua') or item.get('setup') or '—'}",
         "",
         f"💼 <b>Позиція (депозит ${s.get('deposit_usdt', 100):.0f}, ризик ${s.get('portfolio_reserved_risk_usd', s.get('risk_usd',3)):.2f}):</b>",
         f"• Обсяг: <b>${s.get('position_usdt', 0):.0f}</b> (плече ~{s.get('effective_leverage', 0):.2f}×)",
-        f"• {'Орієнтир Runner' if item.get('v171_runner') else 'Потенціал на TP'} після витрат: <b>+${s.get('v168_net_tp_usd',s.get('target_profit_usd',0)):.2f}</b>",
+        f"• Потенціал на TP після витрат: <b>+${s.get('v168_net_tp_usd',s.get('target_profit_usd',0)):.2f}</b>",
         f"🔗 <a href=\"{item['mexc_url']}\">Відкрити {item['symbol']} на Binance Futures</a>",
     ]
     return "\n".join(lines)
